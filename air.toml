@@ -1,0 +1,15 @@
+root = "."
+tmp_dir = "tmp"
+
+[build]
+cmd = "go build -o main main.go"
+binary = "main"
+rerun_delay = 500
+
+[dev]
+cmd = "go run main.go"
+watch_delay = 1000
+
+[service]
+command = "main"
+ports = ["8080"]
