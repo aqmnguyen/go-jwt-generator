@@ -3,6 +3,7 @@ package handlers
 import (
 	"encoding/json"
 	"go-jwt-generator/types"
+	"go-jwt-generator/utils"
 	"net/http"
 	"os"
 
@@ -24,9 +25,8 @@ func Parse(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	token, err := jwt.Parse(body.Token, func(token *jwt.Token) (interface{}, error) {
-		return []byte(jwtSecret), nil
-	})
+	token, err := utils.ParseToken(body.Token, jwtSecret)
+
 	if err != nil {
 		http.Error(w, err.Error(), http.StatusInternalServerError)
 		return

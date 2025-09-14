@@ -3,10 +3,9 @@ package handlers
 import (
 	"encoding/json"
 	"go-jwt-generator/types"
+	"go-jwt-generator/utils"
 	"net/http"
 	"os"
-
-	"github.com/golang-jwt/jwt/v5"
 )
 
 func Validate(w http.ResponseWriter, r *http.Request) {
@@ -24,9 +23,7 @@ func Validate(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	token, err := jwt.Parse(body.Token, func(token *jwt.Token) (interface{}, error) {
-		return []byte(jwtSecret), nil
-	})
+	token, err := utils.ParseToken(body.Token, jwtSecret)
 
 	response := types.TokenValidateResponse{
 		Valid: err == nil && token.Valid,
