@@ -10,6 +10,17 @@ import (
 	"github.com/golang-jwt/jwt/v5"
 )
 
+func GenerateToken(jwtSecret string, method jwt.SigningMethod, claims jwt.MapClaims) (tokenString string, err error) {
+
+	token := jwt.NewWithClaims(method, claims)
+	tokenString, err = token.SignedString([]byte(jwtSecret))
+	if err != nil {
+		return "", err
+	}
+
+	return tokenString, err
+}
+
 func ParseToken(jwtToken string, jwtSecret string) (token *jwt.Token, err error) {
 	token, err = jwt.Parse(jwtToken, func(token *jwt.Token) (interface{}, error) {
 		return []byte(jwtSecret), nil
