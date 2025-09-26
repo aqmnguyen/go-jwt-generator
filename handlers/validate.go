@@ -30,7 +30,7 @@ func Validate(w http.ResponseWriter, r *http.Request) {
 	}
 
 	response := types.TokenValidateResponse{
-		Valid: err == nil && token.Valid,
+		Valid: token.Valid,
 	}
 
 	w.Header().Set("Content-Type", "application/json")
