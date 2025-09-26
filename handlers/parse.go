@@ -5,7 +5,6 @@ import (
 	"go-jwt-generator/types"
 	"go-jwt-generator/utils"
 	"net/http"
-	"os"
 
 	"github.com/golang-jwt/jwt/v5"
 )
@@ -19,16 +18,16 @@ func Parse(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	jwtSecret := os.Getenv("JWT_SECRET")
-	if jwtSecret == "" {
-		http.Error(w, "JWT_SECRET is not set", http.StatusInternalServerError)
+	jwtSecret, err := utils.GetSecret()
+	if err != nil {
+		utils.WriteError(w, http.StatusInternalServerError, "MISSING_SECRET", err.Error())
 		return
 	}
 
 	token, err := utils.ParseToken(body.Token, jwtSecret)
 
 	if err != nil {
-		http.Error(w, err.Error(), http.StatusInternalServerError)
+		utils.WriteError(w, http.StatusInternalServerError, "TOKEN_PARSING_ERROR", err.Error())
 		return
 	}
 

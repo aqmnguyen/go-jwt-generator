@@ -1,6 +1,12 @@
 package utils
 
 import (
+	"encoding/json"
+	"errors"
+	"go-jwt-generator/types"
+	"net/http"
+	"os"
+
 	"github.com/golang-jwt/jwt/v5"
 )
 
@@ -10,4 +16,24 @@ func ParseToken(jwtToken string, jwtSecret string) (token *jwt.Token, err error)
 	})
 
 	return token, err
+}
+
+func GetSecret() (string, error) {
+	secret := os.Getenv("JWT_SECRET")
+	if secret == "" {
+		return "", errors.New("JWT_SECRET is not set")
+	}
+	return secret, nil
+}
+
+func WriteError(w http.ResponseWriter, status int, code, message string) {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(status)
+	json.NewEncoder(w).Encode(types.ErrorResponse{
+		Error: types.APIError{
+			Code:    code,
+			Message: message,
+			Status:  status,
+		},
+	})
 }

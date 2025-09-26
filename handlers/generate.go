@@ -3,9 +3,8 @@ package handlers
 import (
 	"encoding/json"
 	"go-jwt-generator/types"
-	"log"
+	"go-jwt-generator/utils"
 	"net/http"
-	"os"
 	"time"
 
 	"github.com/golang-jwt/jwt/v5"
@@ -17,15 +16,12 @@ func Generate(w http.ResponseWriter, r *http.Request) {
 	err := json.NewDecoder(r.Body).Decode(&body)
 
 	if err != nil {
-		log.Println(err)
-		http.Error(w, err.Error(), http.StatusBadRequest)
+		utils.WriteError(w, http.StatusBadRequest, "INVALID_REQUEST", err.Error())
 		return
 	}
 
 	body.IAT = time.Now().Unix()
 	body.EXP = time.Now().Add(time.Hour).Unix()
-
-	log.Println(body)
 
 	token := jwt.NewWithClaims(jwt.SigningMethodHS256, jwt.MapClaims{
 		"sub":  body.Subject,
@@ -34,20 +30,17 @@ func Generate(w http.ResponseWriter, r *http.Request) {
 		"exp":  body.EXP,
 	})
 
-	jwtSecret := os.Getenv("JWT_SECRET")
-
-	if jwtSecret == "" {
-		http.Error(w, "JWT_SECRET is not set", http.StatusInternalServerError)
+	jwtSecret, err := utils.GetSecret()
+	if err != nil {
+		utils.WriteError(w, http.StatusInternalServerError, "MISSING_SECRET", err.Error())
 		return
 	}
 
 	tokenString, err := token.SignedString([]byte(jwtSecret))
 	if err != nil {
-		http.Error(w, err.Error(), http.StatusInternalServerError)
+		utils.WriteError(w, http.StatusInternalServerError, "TOKEN_SIGNING_ERROR", err.Error())
 		return
 	}
-
-	log.Println(tokenString)
 
 	response := types.TokenResponse{
 		Token: tokenString,
