@@ -7,7 +7,85 @@ import (
 	"net/http/httptest"
 	"os"
 	"testing"
+	"time"
+
+	"github.com/golang-jwt/jwt/v5"
 )
+
+func TestGenerateToken(t *testing.T) {
+	t.Run("GenerateToken", func(t *testing.T) {
+		testSecret := "test-secret"
+		os.Setenv("JWT_SECRET", testSecret)
+		defer os.Unsetenv("JWT_SECRET")
+
+		token, err := GenerateToken(testSecret, jwt.SigningMethodHS256, jwt.MapClaims{
+			"sub":  "test-sub",
+			"name": "test-name",
+			"iat":  time.Now().Unix(),
+			"exp":  time.Now().Add(time.Hour).Unix(),
+		})
+
+		if err != nil {
+			t.Errorf("GenerateToken() failed: %v", err)
+		}
+		if token == "" {
+			t.Errorf("GenerateToken() returned empty token")
+		}
+
+	})
+}
+
+func TestParseToken(t *testing.T) {
+	t.Run("ParseToken", func(t *testing.T) {
+		testSecret := "test-secret"
+		os.Setenv("JWT_SECRET", testSecret)
+		defer os.Unsetenv("JWT_SECRET")
+
+		sub := "test-sub"
+		name := "test-name"
+		iat := time.Now().Unix()
+		exp := time.Now().Add(time.Hour).Unix()
+
+		tokenBody := jwt.MapClaims{
+			"sub":  sub,
+			"name": name,
+			"iat":  iat,
+			"exp":  exp,
+		}
+
+		token, err := GenerateToken(testSecret, jwt.SigningMethodHS256, tokenBody)
+
+		if err != nil {
+			t.Errorf("GenerateToken() failed: %v", err)
+		}
+		if token == "" {
+			t.Errorf("GenerateToken() returned empty token")
+		}
+
+		parsedToken, err := ParseToken(token, testSecret)
+
+		if err != nil {
+			t.Errorf("ParseToken() failed: %v", err)
+		}
+		if parsedToken == nil {
+			t.Fatal("ParseToken() returned nil token")
+		}
+
+		if parsedToken.Claims == nil {
+			t.Fatal("ParseToken() returned nil claims")
+		}
+
+		claims := parsedToken.Claims.(jwt.MapClaims)
+
+		if claims["sub"] != sub {
+			t.Errorf("ParseToken() returned %q, expected %q", claims["sub"], sub)
+		}
+		if claims["name"] != name {
+			t.Errorf("ParseToken() returned %q, expected %q", claims["name"], name)
+		}
+
+	})
+}
 
 func TestGetSecret(t *testing.T) {
 

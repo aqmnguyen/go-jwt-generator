@@ -20,23 +20,22 @@ func Generate(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	body.IAT = time.Now().Unix()
-	body.EXP = time.Now().Add(time.Hour).Unix()
-
-	token := jwt.NewWithClaims(jwt.SigningMethodHS256, jwt.MapClaims{
-		"sub":  body.Subject,
-		"name": body.Name,
-		"iat":  body.IAT,
-		"exp":  body.EXP,
-	})
-
 	jwtSecret, err := utils.GetSecret()
 	if err != nil {
 		utils.WriteError(w, http.StatusInternalServerError, "MISSING_SECRET", err.Error())
 		return
 	}
 
-	tokenString, err := token.SignedString([]byte(jwtSecret))
+	body.IAT = time.Now().Unix()
+	body.EXP = time.Now().Add(time.Hour).Unix()
+
+	tokenString, err := utils.GenerateToken(jwtSecret, jwt.SigningMethodHS256, jwt.MapClaims{
+		"sub":  body.Subject,
+		"name": body.Name,
+		"iat":  body.IAT,
+		"exp":  body.EXP,
+	})
+
 	if err != nil {
 		utils.WriteError(w, http.StatusInternalServerError, "TOKEN_SIGNING_ERROR", err.Error())
 		return
